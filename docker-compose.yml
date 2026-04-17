@@ -16,9 +16,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    # Uncomment to expose Postgres to host:
-    # ports:
-    #   - "5432:5432"
+    # Expose Postgres to host for local development
+    ports:
+      - "5432:5432"
 
   # --- MinIO Object Storage ---
   minio:

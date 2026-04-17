@@ -69,6 +69,15 @@ export const auth = betterAuth({
   plugins: [
     emailOTP({
       sendVerificationOTP: async ({ email, otp, type }) => {
+        // In development, log OTP to console and skip email sending
+        // This allows testUtils to capture the OTP for testing
+        if (process.env.NODE_ENV !== "production") {
+          console.log(`[Auth] OTP for ${email}: ${otp}`);
+          console.log(`[Auth] OTP is also available via: GET /api/auth/test-otp?email=${email}`);
+          return;
+        }
+
+        // In production, send actual email
         try {
           const resend = await resendHelper();
           await resend.emails.send({
@@ -78,12 +87,8 @@ export const auth = betterAuth({
             text: `Your one-time verification code is: ${otp}\n\nThis code expires in 5 minutes.\n\nIf you did not request this, please ignore this email.`,
           });
         } catch (e) {
-          // In dev/test, email sending may fail — OTP is captured by testUtils plugin
-          if (process.env.NODE_ENV !== "production") {
-            console.log(`[Auth] OTP email send failed for ${email}, but captured by testUtils`);
-          } else {
-            throw e;
-          }
+          console.error(`[Auth] Failed to send OTP email to ${email}:`, e);
+          throw e;
         }
       },
     }),
