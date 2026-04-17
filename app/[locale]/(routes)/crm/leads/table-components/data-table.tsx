@@ -14,7 +14,33 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  FilterFn,
 } from "@tanstack/react-table";
+
+const leadsGlobalFilter: FilterFn<any> = (row, columnId, filterValue) => {
+  const searchTerm = String(filterValue).toLowerCase();
+  if (!searchTerm) return true;
+
+  const firstName = String(row.getValue("firstName") ?? "").toLowerCase();
+  const lastName = String(row.getValue("lastName") ?? "").toLowerCase();
+  const email = String(row.getValue("email") ?? "").toLowerCase();
+  const phone = String(row.getValue("phone") ?? "").toLowerCase();
+  const company = String(row.getValue("company") ?? "").toLowerCase();
+
+  const assignedUser = (row.original as any)?.assigned_to_user;
+  const assignedUserName = assignedUser?.name
+    ? String(assignedUser.name).toLowerCase()
+    : "";
+
+  return (
+    firstName.includes(searchTerm) ||
+    lastName.includes(searchTerm) ||
+    email.includes(searchTerm) ||
+    phone.includes(searchTerm) ||
+    company.includes(searchTerm) ||
+    assignedUserName.includes(searchTerm)
+  );
+};
 
 import {
   Table,
@@ -54,6 +80,7 @@ export function LeadDataTable<TData, TValue>({
     []
   );
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [globalFilter, setGlobalFilter] = React.useState("");
 
   const [hide, setHide] = React.useState(false);
 
@@ -65,12 +92,15 @@ export function LeadDataTable<TData, TValue>({
       columnVisibility,
       rowSelection,
       columnFilters,
+      globalFilter,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: leadsGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
