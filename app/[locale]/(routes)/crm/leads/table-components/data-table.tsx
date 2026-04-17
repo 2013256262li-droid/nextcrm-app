@@ -21,13 +21,13 @@ const leadsGlobalFilter: FilterFn<any> = (row, columnId, filterValue) => {
   const searchTerm = String(filterValue).toLowerCase();
   if (!searchTerm) return true;
 
-  const firstName = String(row.getValue("firstName") ?? "").toLowerCase();
-  const lastName = String(row.getValue("lastName") ?? "").toLowerCase();
-  const email = String(row.getValue("email") ?? "").toLowerCase();
-  const phone = String(row.getValue("phone") ?? "").toLowerCase();
-  const company = String(row.getValue("company") ?? "").toLowerCase();
+  const firstName = String(row.original.firstName ?? "").toLowerCase();
+  const lastName = String(row.original.lastName ?? "").toLowerCase();
+  const email = String(row.original.email ?? "").toLowerCase();
+  const phone = String(row.original.phone ?? "").toLowerCase();
+  const company = String(row.original.company ?? "").toLowerCase();
 
-  const assignedUser = (row.original as any)?.assigned_to_user;
+  const assignedUser = row.original.assigned_to_user;
   const assignedUserName = assignedUser?.name
     ? String(assignedUser.name).toLowerCase()
     : "";
