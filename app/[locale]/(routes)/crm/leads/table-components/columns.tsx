@@ -22,7 +22,7 @@ export const createColumns = (
   {
     accessorKey: "createdAt",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Expected close" />
+      <DataTableColumnHeader column={column} title="Created" />
     ),
     cell: ({ row }) => (
       <div className="w-[80px]">
