@@ -44,6 +44,48 @@ export function LoginComponent() {
     }
   };
 
+  const devQuickLogin = async () => {
+    setIsLoading(true);
+    try {
+      const testEmail = process.env.NEXT_PUBLIC_TEST_USER_EMAIL || "admin@nextcrm.local";
+      
+      const { error: sendError } = await authClient.emailOtp.sendVerificationOtp({
+        email: testEmail,
+        type: "sign-in",
+      });
+      
+      if (sendError) {
+        toast.error(sendError.message || "Failed to send verification code.");
+        return;
+      }
+
+      const response = await fetch(`/api/auth/test-otp?email=${encodeURIComponent(testEmail)}`);
+      const data = await response.json();
+      
+      if (!data.otp) {
+        toast.error("Failed to get OTP. Please check server logs.");
+        return;
+      }
+
+      const { error: verifyError } = await authClient.signIn.emailOtp({
+        email: testEmail,
+        otp: data.otp,
+      });
+      
+      if (verifyError) {
+        toast.error(verifyError.message || "Invalid or expired code.");
+        return;
+      }
+      
+      toast.success("Login successful.");
+      window.location.href = "/";
+    } catch (error) {
+      toast.error("Quick login failed.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const sendOtp = async () => {
     if (!email) {
       toast.error("Please enter your email address.");
@@ -108,6 +150,18 @@ export function LoginComponent() {
           <Icons.google className="mr-2 h-4 w-4" />
           Continue with Google
         </Button>
+
+        {process.env.NODE_ENV !== "production" && (
+          <Button
+            variant="default"
+            onClick={devQuickLogin}
+            disabled={isLoading}
+            className="w-full bg-green-600 hover:bg-green-700"
+          >
+            <MailIcon className="mr-2 h-4 w-4" />
+            Dev Quick Login (admin@nextcrm.local)
+          </Button>
+        )}
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
