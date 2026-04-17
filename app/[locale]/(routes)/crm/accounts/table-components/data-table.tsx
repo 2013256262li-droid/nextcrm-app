@@ -14,7 +14,42 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  FilterFn,
 } from "@tanstack/react-table";
+
+const accountsGlobalFilter: FilterFn<any> = (row, columnId, filterValue) => {
+  const searchTerm = String(filterValue).toLowerCase();
+  if (!searchTerm) return true;
+
+  const name = String(row.getValue("name") ?? "").toLowerCase();
+  const email = String(row.getValue("email") ?? "").toLowerCase();
+
+  const assignedUser = (row.original as any)?.assigned_to_user;
+  const assignedUserName = assignedUser?.name
+    ? String(assignedUser.name).toLowerCase()
+    : "";
+
+  const website = String(row.original.website ?? "").toLowerCase();
+  const phone = String(row.original.phone ?? "").toLowerCase();
+  const description = String(row.original.description ?? "").toLowerCase();
+
+  const contacts = (row.original as any)?.contacts || [];
+  const hasMatchingContact = contacts.some((contact: any) => {
+    const contactName =
+      String(contact.first_name ?? "") + " " + String(contact.last_name ?? "");
+    return contactName.toLowerCase().includes(searchTerm);
+  });
+
+  return (
+    name.includes(searchTerm) ||
+    email.includes(searchTerm) ||
+    assignedUserName.includes(searchTerm) ||
+    website.includes(searchTerm) ||
+    phone.includes(searchTerm) ||
+    description.includes(searchTerm) ||
+    hasMatchingContact
+  );
+};
 
 import {
   Table,
@@ -47,6 +82,7 @@ export function AccountDataTable<TData, TValue>({
     []
   );
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [globalFilter, setGlobalFilter] = React.useState("");
 
   const [hide, setHide] = React.useState(false);
 
@@ -58,12 +94,15 @@ export function AccountDataTable<TData, TValue>({
       columnVisibility,
       rowSelection,
       columnFilters,
+      globalFilter,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: accountsGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
